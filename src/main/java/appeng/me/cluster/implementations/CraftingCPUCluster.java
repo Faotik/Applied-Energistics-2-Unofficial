@@ -165,6 +165,8 @@ public final class CraftingCPUCluster implements IAECluster, ICraftingCPU {
     private int remainingOperations;
     private boolean somethingChanged;
 
+    private HashMap<IAEStack<?>, ItemCraftStatistic> craftingTimeForDifferentItems = new HashMap<>();
+
     private long lastTime;
     private long elapsedTime;
     private long startItemCount;
@@ -388,6 +390,13 @@ public final class CraftingCPUCluster implements IAECluster, ICraftingCPU {
                 this.waiting = false;
                 this.postChange(is, src);
 
+                final IItemList<IAEStack<?>> list = AEApi.instance().storage().createAEStackList();
+                this.getModernListOfItem(list, CraftingItemList.PENDING);
+                if (is.getStackSize() <= what.getStackSize() && list.findPrecise(is) == null) {
+                    ItemCraftStatistic statistic = craftingTimeForDifferentItems.get(is);
+                    statistic.updateElapsedTime(System.currentTimeMillis());
+                }
+
                 if (is.getStackSize() >= what.getStackSize()) {
                     is.decStackSize(what.getStackSize());
                     if (ism != null) ism.decStackSize(what.getStackSize());
@@ -514,6 +523,16 @@ public final class CraftingCPUCluster implements IAECluster, ICraftingCPU {
             this.myLastLink = null;
         }
 
+        for (IAEStack<?> item : craftingTimeForDifferentItems.keySet()) {
+            ItemCraftStatistic statistic = craftingTimeForDifferentItems.get(item);
+            long time = statistic.getElapsedTime();
+            if (time > 1000) {
+                AELog.info("x" + statistic.getCount() + " " + item.getDisplayName() + " took: " + (time / 1000.0) + "s.");
+            } else {
+                AELog.info("x" + statistic.getCount() + " " + item.getDisplayName() + " took: " + time + "ms.");
+            }
+        }
+
         if (AELog.isCraftingLogEnabled()) {
             final IAEStack<?> logStack = this.finalOutput.get();
             logStack.setStackSize(this.startItemCount);
@@ -528,6 +547,7 @@ public final class CraftingCPUCluster implements IAECluster, ICraftingCPU {
         this.lastTime = 0;
         this.elapsedTime = 0;
         this.isComplete = true;
+        this.craftingTimeForDifferentItems.clear();
         this.playersFollowingCurrentCraft.clear();
         this.craftCompleteListeners = initializeDefaultOnCompleteListener();
         this.craftCancelListeners.clear(); // complete listener will clean external state
@@ -852,6 +872,15 @@ public final class CraftingCPUCluster implements IAECluster, ICraftingCPU {
 
                         // Process output items.
                         for (final IAEStack<?> outputItemStack : details.getCondensedAEOutputs()) {
+                            final IItemList<IAEStack<?>> pendingList = AEApi.instance().storage().createAEStackList();
+                            this.getModernListOfItem(pendingList, CraftingItemList.PENDING);
+                            long startTime = System.currentTimeMillis();
+                            long count = pendingList.findPrecise(outputItemStack).getStackSize();
+                            if (!craftingTimeForDifferentItems.containsKey(outputItemStack)) {
+                                ItemCraftStatistic statistic = new ItemCraftStatistic(startTime, count);
+                                craftingTimeForDifferentItems.put(outputItemStack, statistic);
+                            }
+
                             this.postChange(outputItemStack, this.machineSrc);
                             this.waitingFor.add(outputItemStack.copy());
                             this.postCraftingStatusChange(outputItemStack.copy());
@@ -2056,6 +2085,29 @@ public final class CraftingCPUCluster implements IAECluster, ICraftingCPU {
             }
 
             this.outputs = readAEStackListNBT(tag.getTagList("outputs", 10));
+        }
+    }
+
+    private class ItemCraftStatistic {
+        private long startTime = 0;
+        private long elapsedTime = 0;
+        private long count = 0;
+
+        public ItemCraftStatistic(long startTime, long count){
+            this.startTime = startTime;
+            this.count = count;
+        }
+
+        public void updateElapsedTime(long endTime) {
+            this.elapsedTime = endTime - startTime;
+        }
+
+        public long getElapsedTime() {
+            return elapsedTime;
+        }
+
+        public long getCount() {
+            return count;
         }
     }
 }
