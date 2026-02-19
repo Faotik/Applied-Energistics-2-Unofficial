@@ -873,10 +873,10 @@ public final class CraftingCPUCluster implements IAECluster, ICraftingCPU {
                         // Process output items.
                         for (final IAEStack<?> outputItemStack : details.getCondensedAEOutputs()) {
                             final IItemList<IAEStack<?>> pendingList = AEApi.instance().storage().createAEStackList();
-                            this.getModernListOfItem(pendingList, CraftingItemList.PENDING);
-                            long startTime = System.currentTimeMillis();
-                            long count = pendingList.findPrecise(outputItemStack).getStackSize();
                             if (!craftingTimeForDifferentItems.containsKey(outputItemStack)) {
+                                this.getModernListOfItem(pendingList, CraftingItemList.PENDING);
+                                long startTime = System.currentTimeMillis();
+                                long count = pendingList.findPrecise(outputItemStack).getStackSize();
                                 ItemCraftStatistic statistic = new ItemCraftStatistic(startTime, count);
                                 craftingTimeForDifferentItems.put(outputItemStack, statistic);
                             }

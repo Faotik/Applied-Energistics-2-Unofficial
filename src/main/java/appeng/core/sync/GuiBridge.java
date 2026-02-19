@@ -16,6 +16,7 @@ import static appeng.util.Platform.itemGuiSlotOffset;
 import java.lang.reflect.Constructor;
 import java.util.List;
 
+import appeng.container.implementations.ContainerCraftingStatistic;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Slot;
@@ -221,6 +222,9 @@ public enum GuiBridge implements IGuiHandler {
 
     GUI_CRAFTING_STATUS(ContainerCraftingStatus.class, ITerminalHost.class, GuiHostType.ITEM_OR_WORLD,
             SecurityPermissions.CRAFT),
+
+    GUI_CRAFTING_STATISTIC(ContainerCraftingStatistic.class, ITerminalHost.class,
+            GuiHostType.ITEM_OR_WORLD, SecurityPermissions.CRAFT),
 
     GUI_RENAMER(ContainerRenamer.class, ICustomNameObject.class, GuiHostType.WORLD, SecurityPermissions.BUILD),
 

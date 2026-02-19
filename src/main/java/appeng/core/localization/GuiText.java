@@ -290,7 +290,9 @@ public enum GuiText implements Localization {
     CPUOnlyAllowNonPlayer,
     CPUOnlyAllowPlayer,
     CPUSourcePlayer,
-    CPUSourceMachineRequested;
+    CPUSourceMachineRequested,
+
+    CraftingStatistic;
 
     private final String root;
 

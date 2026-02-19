@@ -17,6 +17,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import appeng.api.AEApi;
+import appeng.core.sync.GuiBridge;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -54,6 +56,8 @@ public class GuiCraftingStatus extends GuiCraftingCPU implements ICraftingCPUTab
     private boolean tallMode;
     private GuiImgButton switchTallMode;
     private List<String> playersFollowingCurrentCraft = new ArrayList<>();
+
+    private GuiTabButton statistic;
 
     public GuiCraftingStatus(final InventoryPlayer inventoryPlayer, final ITerminalHost te) {
         super(new ContainerCraftingStatus(inventoryPlayer, te));
@@ -98,6 +102,8 @@ public class GuiCraftingStatus extends GuiCraftingCPU implements ICraftingCPUTab
             this.setWorldAndResolution(mc, width, height);
         } else if (btn == this.toggleHideStored) {
             this.setScrollBar();
+        } else if (btn == this.statistic) {
+            NetworkHandler.instance.sendToServer(new PacketSwitchGuis(GuiBridge.GUI_CRAFTING_STATISTIC));
         }
     }
 
@@ -108,6 +114,14 @@ public class GuiCraftingStatus extends GuiCraftingCPU implements ICraftingCPUTab
         this.setScrollBar();
 
         if (status.getPrimaryGuiIcon() != null) initPrimaryGuiButton();
+
+        this.statistic = new GuiTabButton(
+                this.guiLeft - cpuTable.CPU_TABLE_WIDTH,
+                this.guiTop + this.ySize - 18,
+                AEApi.instance().definitions().blocks().craftingMonitor().maybeStack(1).orNull(),
+                "Temp-StatisticTooltip",
+                itemRender);
+        this.buttonList.add(this.statistic);
 
         this.selectCPU = new GuiButton(
                 0,
